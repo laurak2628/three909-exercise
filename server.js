@@ -1,6 +1,7 @@
 //loads express and path mod to use
 const express = require("express")
 const path = require("path")
+const nunjucks = require("nunjucks");
 //use special charcters in title, character info and pargraph, needed a way make these  character to html entities so when placed in the 200 response they display correctly 
 //found the lodash libaraby which has an escape function which so i dont manually have to make a list using escapeHTML 
 //https://lodash.com/docs/4.18.1#escape
@@ -8,7 +9,21 @@ const _ = require("lodash");
 //creating my express app and assign a port 
 const app = express();
 const port = process.env.PORT || 3000;
+//configure nunjucks to work with express
+nunjucks.configure(path.join(__dirname, "views"), {
+    autoescape: true,
+    express: app,
+    watch: true
+});
 
+console.log("Server directory:", __dirname);
+console.log("Views directory:", path.join(__dirname, "views"));
+console.log(
+    "Index file exists:",
+    require("fs").existsSync(path.join(__dirname, "views", "index.njk"))
+);
+
+app.set("view engine", "njk");
 //extracts and loads my data from storyData file to use through object destructuring
 const {
     pronounOptions,
@@ -17,6 +32,44 @@ const {
 } = require("./data/storyData");
 
 //registering all my middle ware
+
+//homepage route
+app.get("/", (req, res) => {
+    res.render("index");
+});
+
+//display the genre selection page using nunjucks
+app.get("/genres", (req, res) => {
+    const genres = [
+        {
+            name: "Romance",
+            slug: "romance",
+            emoji: "💖",
+            description: "Love, connection and unexpected beginnings."
+        },
+        {
+            name: "Mystery",
+            slug: "mystery",
+            emoji: "⌛",
+            description: "Secrets waiting to be uncovered."
+        },
+        {
+            name: "Dystopian",
+            slug: "dystopian",
+            emoji: "⚡",
+            description: "A future where survival changes everything."
+        },
+        {
+            name: "Fantasy",
+            slug: "fantasy",
+            emoji: "⭐",
+            description: "A world of magic and mythical creatures hidden beyond the ordinary."
+        }
+    ];
+
+    res.render("genre", { genres });
+});
+
 //serving files needed, parse my character info and parse any reqest vodies sent as json
 // creating a absolute path so express can serve all files form the public folder.
 app.use(express.static(path.join(__dirname, "public")));
@@ -94,9 +147,7 @@ app.get("/character", (req, res) => {
     }
 
     //if validation succeded server file character.html from public to display the page 
-    res.status(200).sendFile(
-        path.join(__dirname, "public", "character.html")
-    );
+    res.status(200).render("character");
 });
 
 //set name for class server
@@ -203,43 +254,16 @@ app.post("/generate-story", (req, res) => {
 
         What happens next is up to you...`;
 
-    //send back an html page showing the finished story instead of sending the user back to the form
-    res.status(200).send(`
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport"
-                  content="width=device-width, initial-scale=1.0">
-            <title>Your Story Begins</title>
-            <link rel="stylesheet" href="/style.css">
-        </head>
-
-        <body>
-            <main>
-                <h2>${_.escape(storyTitle)}</h2>
-
-                <p><strong>Main Character: </strong>${_.escape(character.name)}</p>
-
-                <p><strong>Genre:</strong> ${_.escape(genre)} | <strong>Setting:</strong> ${_.escape(setting)}</p>
-
-                <p><strong>Appearance:</strong> ${_.escape(hairLength)} ${_.escape(hairStyle)}, ${_.escape(hairColour)} hair, ${_.escape(eyeColour)} eyes</p>
-
-                <p><strong>Clothing:</strong> ${_.escape(clothing)}</p>
-
-                ${paragraphs.map(paragraph => `<p>${_.escape(paragraph)}</p>`).join("")}
-
-                <p><em>What happens next is up to you...</em></p>
-
-                <form action="/download-story" method="POST">
-                    <textarea name="storyText" hidden>${_.escape(downloadText)}</textarea>
-                    <button type="submit">Download Your Story</button>
-                    <a href="/">Return to the Library</a>
-                </form>
-            </main>
-        </body>
-        </html>
-    `);
+    //render the finished story using the nunjucks template
+    res.status(200).render("story", {
+        storyTitle,
+        character,
+        genre,
+        setting,
+        paragraphs,
+        downloadText
+    });
+    
 });
 
 //handle the download button by sending the finished story back as a text file

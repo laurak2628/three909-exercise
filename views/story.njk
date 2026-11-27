@@ -1,0 +1,39 @@
+
+{% extends "layouts/main.njk" %}
+
+{% block title %}Your Story Begins{% endblock %}
+
+{% block content %}
+    <main>
+        <h2>{{ storyTitle }}</h2>
+
+        <p><strong>Main Character:</strong> {{ character.name }}</p>
+
+        <p>
+            <strong>Genre:</strong> {{ genre }} |
+            <strong>Setting:</strong> {{ setting }}
+        </p>
+
+        <p>
+            <strong>Appearance:</strong>
+            {{ character.hairLength }} {{ character.hairStyle }},
+            {{ character.hairColour }} hair,
+            {{ character.eyeColour }} eyes
+        </p>
+
+        <p><strong>Clothing:</strong> {{ character.clothing }}</p>
+
+        <!--display each paragraph generated for the story-->
+        {% for paragraph in paragraphs %}
+            <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        <p><em>What happens next is up to you...</em></p>
+
+        <form action="/download-story" method="POST">
+            <textarea name="storyText" hidden>{{ downloadText }}</textarea>
+            <button type="submit">Download Your Story</button>
+            <a href="/">Return to the Library</a>
+        </form>
+    </main>
+{% endblock %}

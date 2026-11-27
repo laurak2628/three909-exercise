@@ -1,0 +1,45 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Choose Your Genre{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="/swiper/swiper-bundle.min.css">
+{% endblock %}
+
+{% block content %}
+    <header>
+        <h1>Choose Your Adventure</h1>
+    </header>
+
+    <main>
+        <!-- main swiper carousel container -->
+        <div class="swiper genre-swiper">
+            <div class="swiper-wrapper">
+
+                <!-- display each genre passed from the server -->
+                {% for genre in genres %}
+                    <div class="swiper-slide" data-genre="{{ genre.slug }}">
+                        <div class="genre-cover {{ genre.slug }}-cover">
+                            <span class="cover-decoration">{{ genre.emoji }}</span>
+                            <h3>{{ genre.name }}</h3>
+                            <p>{{ genre.description }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <!-- swiper navigation and pagination -->
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+
+        <button type="button" id="chooseGenre">Choose This Genre</button>
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/swiper/swiper-bundle.min.js" defer></script>
+    <script src="/genres.js" defer></script>
+{% endblock %}
