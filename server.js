@@ -1,3 +1,9 @@
+//load environment variables from the .env file
+require("dotenv").config();
+
+//load mongoose to connect to mongodb
+const mongoose = require("mongoose");
+
 //loads express and path mod to use
 const express = require("express")
 const path = require("path")
@@ -16,12 +22,6 @@ nunjucks.configure(path.join(__dirname, "views"), {
     watch: true
 });
 
-console.log("Server directory:", __dirname);
-console.log("Views directory:", path.join(__dirname, "views"));
-console.log(
-    "Index file exists:",
-    require("fs").existsSync(path.join(__dirname, "views", "index.njk"))
-);
 
 app.set("view engine", "njk");
 //extracts and loads my data from storyData file to use through object destructuring
@@ -298,6 +298,16 @@ app.use((err, req, res, next) => {
     res.status(500).send("Something went wrong in your story. Please try again.");
 });
 
-app.listen(port, () =>{
-    console.log(`Server running at http://localhost:${port}`);
-});
+//connect to the mongodb database before starting the server
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log("Connected to MongoDB successfully!");
+
+        //start the express server after the database connection succeeds
+        app.listen(port, () => {
+            console.log(`Server running at http://localhost:${port}`);
+        });
+    })
+    .catch((error) => {
+        console.error("MongoDB connection error:", error.message);
+    });
