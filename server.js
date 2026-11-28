@@ -50,7 +50,6 @@ app.use(session({
     }
 }));
 
-
 //registering all my middle ware
 // middleware used to parse the data for my character form 
 app.use(express.urlencoded({ extended: true }));
@@ -67,6 +66,24 @@ app.use(express.static(path.join(__dirname, "public"), {
 //telling the server to installl files from node_modules & swiper to allow for my carosuel in the broswer 
 app.use( "/swiper", express.static(path.join(__dirname, "node_modules", "swiper")));
 
+//check whether a logged-in user has the required role
+function requireRole(...allowedRoles) {
+    return (req, res, next) => {
+
+        //check whether the user is logged in
+        if (!req.session.userId) {
+            return res.status(401).send("Please log in to access this page.");
+        }
+
+        //check whether the user's role is allowed
+        if (!allowedRoles.includes(req.session.role)) {
+            return res.status(403).send("You do not have permission to access this page.");
+        }
+
+        //allow the user to continue if they have permission
+        next();
+    };
+}
 
 //homepage route
 app.get("/", (req, res) => {
@@ -85,6 +102,10 @@ app.get("/login", (req, res) => {
     res.render("login");
 });
 
+//display the admin-only page
+app.get("/admin", requireRole("admin"), (req, res) => {
+    res.send("Welcome to the admin page!");
+});
 
 //process the login form and verify user credentials
 app.post("/login", async (req, res, next) => {
@@ -409,6 +430,7 @@ app.post("/generate-story", async (req, res) => {
 
     //save the generated story to the mongodb database
     const newStory = await Story.create({
+        user: req.session.userId || undefined,
         title: cleanStoryTitle,
         genre: selectedGenre,
         setting: setting,
