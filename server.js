@@ -1,5 +1,9 @@
 //load environment variables from the .env file
 require("dotenv").config();
+//load express-session to manage user login sessions
+const session = require("express-session");
+//load bcryptjs to securely hash user passwords
+const bcrypt = require("bcryptjs");
 
 //load mongoose to connect to mongodb
 const mongoose = require("mongoose");
@@ -18,15 +22,6 @@ const _ = require("lodash");
 //creating my express app and assign a port 
 const app = express();
 const port = process.env.PORT || 3000;
-//configure nunjucks to work with express
-nunjucks.configure(path.join(__dirname, "views"), {
-    autoescape: true,
-    express: app,
-    watch: true
-});
-
-
-app.set("view engine", "njk");
 //extracts and loads my data from storyData file to use through object destructuring
 const {
     pronounOptions,
@@ -34,11 +29,186 @@ const {
     storyTitles
 } = require("./data/storyData");
 
+
+//configure nunjucks to work with express
+nunjucks.configure(path.join(__dirname, "views"), {
+    autoescape: true,
+    express: app,
+    watch: true
+});
+
+app.set("view engine", "njk");
+
+//configure server-side sessions for user login
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
+
+
 //registering all my middle ware
+// middleware used to parse the data for my character form 
+app.use(express.urlencoded({ extended: true }));
+
+// converts requesys sent as json to js to be reable through req.body
+app.use(express.json());
+
+//serving files needed, parse my character info and parse any reqest vodies sent as json
+// creating a absolute path so express can serve all files form the public folder.
+app.use(express.static(path.join(__dirname, "public"), {
+    index: false
+}));
+
+//telling the server to installl files from node_modules & swiper to allow for my carosuel in the broswer 
+app.use( "/swiper", express.static(path.join(__dirname, "node_modules", "swiper")));
+
 
 //homepage route
 app.get("/", (req, res) => {
-    res.render("index");
+    res.render("index", {
+        username: req.session.username
+    });
+});
+
+//display the registration page
+app.get("/register", (req, res) => {
+    res.render("register");
+});
+
+//display the login page
+app.get("/login", (req, res) => {
+    res.render("login");
+});
+
+
+//process the login form and verify user credentials
+app.post("/login", async (req, res, next) => {
+    try {
+        //get the submitted email and password
+        const { email, password } = req.body;
+
+        //check that both fields were provided
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !email.trim() ||
+            !password
+        ) {
+            return res.status(400).send("Please enter your email and password.");
+        }
+
+        //find the registered user using their email
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        //check whether the user exists and the password matches
+        if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+            return res.status(401).send("Incorrect email or password.");
+        }
+
+        //create a new session after successful login
+        req.session.regenerate((error) => {
+            if (error) {
+                return next(error);
+            }
+
+            //store the user's information in the session
+            req.session.userId = user._id.toString();
+            req.session.username = user.username;
+            req.session.role = user.role;
+
+            //save the session before sending the response
+            req.session.save((error) => {
+                if (error) {
+                    return next(error);
+                }
+
+                //confirm successful login
+                res.send("You have logged in successfully!");
+            });
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+//log out the current user and end their session
+app.post("/logout", (req, res, next) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return next(error);
+        }
+
+        //clear the session cookie from the browser
+        res.clearCookie("connect.sid");
+
+        //return the user to the homepage
+        res.redirect("/");
+    });
+});
+
+//process the registration form and create a new user account
+app.post("/register", async (req, res, next) => {
+    try {
+        //get the submitted registration details
+        const { username, email, password } = req.body;
+
+        //check that all required fields were provided
+        if (
+            typeof username !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
+            return res.status(400).send("Please complete all registration fields.");
+        }
+
+        //clean up the username and email
+        const cleanUsername = username.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        //check that the fields are not empty and the password is long enough
+        if (!cleanUsername || !cleanEmail || password.length < 8) {
+            return res.status(400).send(
+                "Please enter a username, valid email and password of at least 8 characters."
+            );
+        }
+
+        //check whether the username or email is already registered
+        const existingUser = await User.findOne({
+            $or: [
+                { username: cleanUsername },
+                { email: cleanEmail }
+            ]
+        });
+
+        if (existingUser) {
+            return res.status(400).send(
+                "That username or email is already registered."
+            );
+        }
+
+        //hash the password and generate a salt using bcrypt
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        //save the new user account to mongodb
+        await User.create({
+            username: cleanUsername,
+            email: cleanEmail,
+            passwordHash
+        });
+
+        //confirm that the account was created
+        res.send("Your account has been created successfully!");
+    } catch (error) {
+        next(error);
+    }
 });
 
 //display the genre selection page using nunjucks
@@ -73,18 +243,6 @@ app.get("/genres", (req, res) => {
     res.render("genre", { genres });
 });
 
-//serving files needed, parse my character info and parse any reqest vodies sent as json
-// creating a absolute path so express can serve all files form the public folder.
-app.use(express.static(path.join(__dirname, "public")));
-
-//telling the server to installl files from node_modules & swiper to allow for my carosuel in the broswer 
-app.use( "/swiper", express.static(path.join(__dirname, "node_modules", "swiper")));
-
-// middleware used to parse the data for my character form 
-app.use(express.urlencoded({ extended: true }));
-
-// converts requesys sent as json to js to be reable through req.body
-app.use(express.json());
 
 // using route parameter to get the the genere and validate to determine the next step in the story gathering 
 app.get("/story/:genre", (req, res) => {

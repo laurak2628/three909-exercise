@@ -1,0 +1,40 @@
+
+{% extends "layouts/main.njk" %}
+
+{% block title %}Login | The Storybook Library{% endblock %}
+
+{% block content %}
+    <header>
+        <h1>Welcome Back</h1>
+        <p>Log in to return to your library.</p>
+    </header>
+
+    <main>
+        <form action="/login" method="POST">
+            <div>
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Log In</button>
+        </form>
+
+        <p>Don't have an account? <a href="/register">Create an account</a></p>
+        <p><a href="/">Return Home</a></p>
+    </main>
+{% endblock %}

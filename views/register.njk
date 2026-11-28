@@ -1,0 +1,52 @@
+
+{% extends "layouts/main.njk" %}
+
+{% block title %}Register | The Storybook Library{% endblock %}
+
+{% block content %}
+    <header>
+        <h1>Create Your Account</h1>
+        <p>Join the library and keep track of your stories.</p>
+    </header>
+
+    <main>
+        <form action="/register" method="POST">
+            <div>
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    minlength="3"
+                >
+            </div>
+
+            <div>
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    minlength="8"
+                >
+            </div>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already have an account? <a href="/login">Log in</a></p>
+        <p><a href="/">Return Home</a></p>
+    </main>
+{% endblock %}

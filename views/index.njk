@@ -14,5 +14,19 @@
         <p>Enter the library and create your own story.</p>
 
         <a href="/genres">Begin your adventure</a>
+
+        <p>
+            <a href="/register">Create an account</a>
+            |
+            <a href="/login">Log in</a>
+        </p>
+
+        {% if username %}
+            <p>Welcome back, {{ username }}!</p>
+
+            <form action="/logout" method="POST">
+                <button type="submit">Log Out</button>
+            </form>
+        {% endif %}
     </main>
 {% endblock %}
