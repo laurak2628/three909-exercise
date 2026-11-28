@@ -3,6 +3,9 @@ require("dotenv").config();
 
 //load mongoose to connect to mongodb
 const mongoose = require("mongoose");
+//load the user and story models
+const User = require("./models/user");
+const Story = require("./models/story");
 
 //loads express and path mod to use
 const express = require("express")
@@ -187,7 +190,7 @@ app.get('/api/getImage', (req, res) => {
 });
 
 ///generate the story using the character details from the form, then display chapter one with an option to download it
-app.post("/generate-story", (req, res) => {
+app.post("/generate-story", async (req, res) => {
     //get the info submitted by the character form, including the title chosen on the previous page
     const {
         genre,
@@ -239,28 +242,60 @@ app.post("/generate-story", (req, res) => {
     //run the selected opening function with the character details so the chapter can include the user's character
     const paragraphs = selectedStory(character);
 
-    //prepare a plain text version of the story with the character info and chapter paragraphs for the download button
+    //check that a story title was provided
+    const cleanStoryTitle = String(storyTitle || "").trim();
+
+    if (!cleanStoryTitle) {
+        return res.status(400).send("Please generate a story title before continuing.");
+    }
+
+    //save the generated story to the mongodb database
+    const newStory = await Story.create({
+        title: cleanStoryTitle,
+        genre: selectedGenre,
+        setting: setting,
+        character: {
+            name: character.name,
+            pronouns: character.pronouns,
+            hairColour: character.hairColour,
+            hairStyle: character.hairStyle,
+            hairLength: character.hairLength,
+            eyeColour: character.eyeColour,
+            clothing: character.clothing
+        },
+        paragraphs: paragraphs
+    });
+
+    //retrieve the saved story from mongodb using its unique id
+    const savedStory = await Story.findById(newStory._id);
+
+    //check that the saved story was successfully retrieved
+    if (!savedStory) {
+        return res.status(500).send("Your story could not be retrieved.");
+    }
+
+    //prepare a plain text version of the retrieved story for downloading
     const downloadText = `
-        ${storyTitle}
+        ${savedStory.title}
 
-        Character: ${character.name}
-        Pronouns: ${character.pronouns}
-        Genre: ${genre}
-        Setting: ${setting}
-        Appearance: ${hairLength} ${hairStyle}, ${hairColour} hair, ${eyeColour} eyes
-        Clothing: ${clothing}
+        Character: ${savedStory.character.name}
+        Pronouns: ${savedStory.character.pronouns}
+        Genre: ${savedStory.genre}
+        Setting: ${savedStory.setting}
+        Appearance: ${savedStory.character.hairLength} ${savedStory.character.hairStyle}, ${savedStory.character.hairColour} hair, ${savedStory.character.eyeColour} eyes
+        Clothing: ${savedStory.character.clothing}
 
-        ${paragraphs.join("\n\n")}
+        ${savedStory.paragraphs.join("\n\n")}
 
         What happens next is up to you...`;
 
-    //render the finished story using the nunjucks template
+    //display the story retrieved from mongodb using the nunjucks template
     res.status(200).render("story", {
-        storyTitle,
-        character,
-        genre,
-        setting,
-        paragraphs,
+        storyTitle: savedStory.title,
+        character: savedStory.character,
+        genre: savedStory.genre,
+        setting: savedStory.setting,
+        paragraphs: savedStory.paragraphs,
         downloadText
     });
     
