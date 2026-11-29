@@ -10,6 +10,9 @@
     </header>
 
     <main>
+        {% if errorMessage %}
+            <p class="error-message">{{ errorMessage }}</p>
+        {% endif %}
         <form action="/register" method="POST">
             <div>
                 <label for="username">Username</label>
@@ -17,6 +20,7 @@
                     type="text"
                     id="username"
                     name="username"
+                    value="{{ username }}"
                     required
                     minlength="3"
                 >
@@ -28,6 +32,7 @@
                     type="email"
                     id="email"
                     name="email"
+                    value="{{ email }}"
                     required
                 >
             </div>

@@ -205,17 +205,31 @@ app.post("/register", async (req, res, next) => {
         }
 
         //check whether the username or email is already registered
-        const existingUser = await User.findOne({
-            $or: [
-                { username: cleanUsername },
-                { email: cleanEmail }
-            ]
+        const usernameExists = await User.exists({
+            username: cleanUsername
         });
 
-        if (existingUser) {
-            return res.status(400).send(
-                "That username or email is already registered."
-            );
+        const emailExists = await User.exists({
+            email: cleanEmail
+        });
+
+        //display a helpful message if either value is already registered
+        if (usernameExists || emailExists) {
+            let errorMessage;
+
+            if (usernameExists && emailExists) {
+                errorMessage = "That username and email are already registered. Please use different details.";
+            } else if (usernameExists) {
+                errorMessage = "That username is already taken. Please choose another.";
+            } else {
+                errorMessage = "That email address is already registered. Please use another.";
+            }
+
+            return res.status(400).render("register", {
+                errorMessage,
+                username: cleanUsername,
+                email: cleanEmail
+            });
         }
 
         //hash the password and generate a salt using bcrypt
@@ -475,6 +489,7 @@ app.post("/generate-story", requireLogin, async (req, res) => {
     //display the story retrieved from mongodb using the nunjucks template
     res.status(200).render("story", {
         storyTitle: savedStory.title,
+        storyId: savedStory._id,
         character: savedStory.character,
         genre: savedStory.genre,
         setting: savedStory.setting,
@@ -484,21 +499,48 @@ app.post("/generate-story", requireLogin, async (req, res) => {
     
 });
 
-//handle the download button by sending the finished story back as a text file
-app.post("/download-story", requireLogin, (req, res) => {
-    //get the plain text story sent by the hidden form on the chapter page
-    const storyText = req.body.storyText;
+//download a saved story from mongodb as a text file
+app.post("/download-story", requireLogin, async (req, res) => {
 
-    //check that a story was actually provided before trying to send a download
-    if (typeof storyText !== "string" || storyText.length === 0) {
-        return res.status(400).send("No story was provided to download.");
+    //get the story id submitted by the download form
+    const storyId = req.body.storyId;
+
+    //check that a valid story id was provided
+    if (!mongoose.Types.ObjectId.isValid(storyId)) {
+        return res.status(404).send("Story not found.");
     }
 
-    //tell the browser to treat the response as a text file and use utf-8 to support text characters
+    //retrieve the story while checking that it belongs to the logged-in user
+    const savedStory = await Story.findOne({
+        _id: storyId,
+        user: req.session.userId
+    });
+
+    //check that the story exists and belongs to the current user
+    if (!savedStory) {
+        return res.status(404).send("Story not found.");
+    }
+
+    //prepare the plain text version using the saved database information
+    const storyText = `
+    ${savedStory.title}
+
+    Character: ${savedStory.character.name}
+    Pronouns: ${savedStory.character.pronouns}
+    Genre: ${savedStory.genre}
+    Setting: ${savedStory.setting}
+    Appearance: ${savedStory.character.hairLength} ${savedStory.character.hairStyle}, ${savedStory.character.hairColour} hair, ${savedStory.character.eyeColour} eyes
+    Clothing: ${savedStory.character.clothing}
+
+    ${savedStory.paragraphs.join("\n\n")}
+
+    What happens next is up to you...`;
+
+    //tell the browser to download the response as a utf-8 text file
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    //tell the browser to download the response as a file with this name instead of displaying it as a normal page
     res.setHeader("Content-Disposition", 'attachment; filename="StoryMaker.txt"');
-    //send the story text as the file contents
+
+    //send the saved story as the downloaded file
     res.send(storyText);
 });
 
@@ -548,6 +590,7 @@ app.get("/my-stories/:storyId", requireLogin, async (req, res) => {
     //display the saved story using the existing nunjucks template
     res.render("story", {
         storyTitle: savedStory.title,
+        storyId: savedStory._id,
         character: savedStory.character,
         genre: savedStory.genre,
         setting: savedStory.setting,

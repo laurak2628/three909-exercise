@@ -31,7 +31,7 @@
         <p><em>What happens next is up to you...</em></p>
 
         <form action="/download-story" method="POST">
-            <textarea name="storyText" hidden>{{ downloadText }}</textarea>
+            <input type="hidden" name="storyId" value="{{ storyId }}">
             <button type="submit">Download Your Story</button>
             <a href="/">Return to the Library</a>
         </form>

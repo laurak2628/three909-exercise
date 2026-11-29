@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, "Username is required."],
         trim: true,
-        minlength: [3, "Username must be at least 3 characters."]
+        minlength: [3, "Username must be at least 3 characters."],
+        unique: true
     },
 
     email: {
@@ -15,7 +16,8 @@ const userSchema = new mongoose.Schema({
         required: [true, "Email is required."],
         trim: true,
         lowercase: true,
-        match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address."]
+        match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address."],
+        unique: true
     },
 
     passwordHash: {

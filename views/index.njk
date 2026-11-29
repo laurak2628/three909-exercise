@@ -1,32 +1,59 @@
-
 {% extends "layouts/main.njk" %}
 
 {% block title %}Home | The Storybook Library{% endblock %}
 
 {% block content %}
+
+    <!-- welcome section -->
     <header>
         <h1>The Storybook Library</h1>
         <p>Every great story begins with a choice...</p>
+
+        <h2>Choose Your Next Adventure</h2>
+        <p>Step into the library and create a story that is uniquely yours.</p>
+
+        <a href="/genres">Begin Your Adventure</a>
     </header>
 
+    <!-- explain how the story creation process works -->
     <main>
-        <h2>Choose your next adventure</h2>
-        <p>Enter the library and create your own story.</p>
+        <section id="how-it-works">
+            <h2>How It Works</h2>
 
-        <a href="/genres">Begin your adventure</a>
+            <p>Creating your own story is simple. Just follow three steps!</p>
 
-        <p>
-            <a href="/register">Create an account</a>
-            |
-            <a href="/login">Log in</a>
-        </p>
+            <div>
+                <h3>1. Choose Your Genre</h3>
+                <p>
+                    Explore different genres, including Romance, Mystery,
+                    Dystopian, and Fantasy for your adventure.
+                </p>
+            </div>
 
-        {% if username %}
-            <p>Welcome back, {{ username }}!</p>
+            <div>
+                <h3>2. Create Your Character</h3>
+                <p>
+                    Bring your main character to life by choosing their name,
+                    pronouns, appearance, and clothing.
+                </p>
+            </div>
 
-            <form action="/logout" method="POST">
-                <button type="submit">Log Out</button>
-            </form>
-        {% endif %}
+            <div>
+                <h3>3. Generate Your Story</h3>
+                <p>
+                    Watch your choices come together as your own story is created.
+                    Read Chapter One and download your story to keep.
+                </p>
+            </div>
+        </section>
+
+        <!-- final invitation to start creating -->
+        <section>
+            <h2>Your Story Is Waiting</h2>
+            <p>Ready to turn your imagination into an adventure?</p>
+            <a href="/genres">Create Your Story</a>
+        </section>
     </main>
+
 {% endblock %}
+
