@@ -1,0 +1,41 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}My Stories | The Storybook Library{% endblock %}
+
+{% block content %}
+    <main>
+        <h1>My Stories</h1>
+
+        <p>Welcome to your personal story collection.</p>
+
+        {% if stories.length > 0 %}
+
+            {% for story in stories %}
+                <section>
+                    <h2>{{ story.title }}</h2>
+
+                    <p>
+                        <strong>Genre:</strong> {{ story.genre }} |
+                        <strong>Setting:</strong> {{ story.setting }}
+                    </p>
+
+                    <p>
+                        <strong>Created:</strong>
+                        {{ story.createdAt.toLocaleDateString() }}
+                    </p>
+
+                    <a href="/my-stories/{{ story._id }}">
+                        Read Story
+                    </a>
+                </section>
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't created any stories yet.</p>
+
+            <a href="/genres">Create Your First Story</a>
+
+        {% endif %}
+    </main>
+{% endblock %}

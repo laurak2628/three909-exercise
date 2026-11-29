@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,9 +15,35 @@
 
 <body>
 
+    <!-- main navigation -->
+    <nav class="site-nav">
+        <a href="/" class="site-brand">The Storybook Library</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="/genres">Create a Story</a>
+            {% if username %}
+                <a href="/my-stories">My Stories</a>
+            {% endif %}
+
+            {% if username %}
+                <span class="nav-welcome">Welcome, {{ username }}!</span>
+
+                <form action="/logout" method="POST" class="nav-logout-form">
+                    <button type="submit">Log Out</button>
+                </form>
+            {% else %}
+                <a href="/login">Log In</a>
+                <a href="/register" class="nav-register">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
     {% block content %}{% endblock %}
 
     {% block scripts %}{% endblock %}
 
 </body>
 </html>
+

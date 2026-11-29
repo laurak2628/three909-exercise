@@ -1,17 +1,9 @@
-//load environment variables from the .env file
 require("dotenv").config();
-//load express-session to manage user login sessions
 const session = require("express-session");
-//load bcryptjs to securely hash user passwords
 const bcrypt = require("bcryptjs");
-
-//load mongoose to connect to mongodb
 const mongoose = require("mongoose");
-//load the user and story models
 const User = require("./models/user");
 const Story = require("./models/story");
-
-//loads express and path mod to use
 const express = require("express")
 const path = require("path")
 const nunjucks = require("nunjucks");
@@ -19,16 +11,13 @@ const nunjucks = require("nunjucks");
 //found the lodash libaraby which has an escape function which so i dont manually have to make a list using escapeHTML 
 //https://lodash.com/docs/4.18.1#escape
 const _ = require("lodash");
-//creating my express app and assign a port 
 const app = express();
 const port = process.env.PORT || 3000;
-//extracts and loads my data from storyData file to use through object destructuring
 const {
     pronounOptions,
     storyOpenings, 
     storyTitles
 } = require("./data/storyData");
-
 
 //configure nunjucks to work with express
 nunjucks.configure(path.join(__dirname, "views"), {
@@ -50,7 +39,6 @@ app.use(session({
     }
 }));
 
-//registering all my middle ware
 // middleware used to parse the data for my character form 
 app.use(express.urlencoded({ extended: true }));
 
@@ -65,6 +53,21 @@ app.use(express.static(path.join(__dirname, "public"), {
 
 //telling the server to installl files from node_modules & swiper to allow for my carosuel in the broswer 
 app.use( "/swiper", express.static(path.join(__dirname, "node_modules", "swiper")));
+
+//make the logged-in user's information available to all templates
+app.use((req, res, next) => {
+    res.locals.username = req.session.username;
+    next();
+});
+
+//check whether the user is logged in before allowing access
+function requireLogin(req, res, next) {
+    if (!req.session.userId) {
+        return res.redirect("/login");
+    }
+
+    next();
+}
 
 //check whether a logged-in user has the required role
 function requireRole(...allowedRoles) {
@@ -150,8 +153,8 @@ app.post("/login", async (req, res, next) => {
                     return next(error);
                 }
 
-                //confirm successful login
-                res.send("You have logged in successfully!");
+                //redirect to the homepage after successful login
+                res.redirect("/");
             });
         });
 
@@ -225,15 +228,15 @@ app.post("/register", async (req, res, next) => {
             passwordHash
         });
 
-        //confirm that the account was created
-        res.send("Your account has been created successfully!");
+        //redirect to the login page after successful registration
+        res.redirect("/login");
     } catch (error) {
         next(error);
     }
 });
 
 //display the genre selection page using nunjucks
-app.get("/genres", (req, res) => {
+app.get("/genres", requireLogin, (req, res) => {
     const genres = [
         {
             name: "Romance",
@@ -266,7 +269,7 @@ app.get("/genres", (req, res) => {
 
 
 // using route parameter to get the the genere and validate to determine the next step in the story gathering 
-app.get("/story/:genre", (req, res) => {
+app.get("/story/:genre", requireLogin, (req, res) => {
     // pull the genre from the url 
     const genre = req.params.genre.toLowerCase();
 
@@ -294,7 +297,7 @@ app.get("/story/:genre", (req, res) => {
 
 
 //determine the details of the character 
-app.get("/character", (req, res) => {
+app.get("/character", requireLogin, (req, res) => {
     //reads and trims genre & setting  to compare in validation
     const genre = String(req.query.genre || "").trim().toLowerCase();
     const setting = String(req.query.setting || "").trim();
@@ -310,7 +313,7 @@ app.get("/character", (req, res) => {
     //if genre doesnt matach allowed options show error message 
     if (!allowedSettings[genre]) {
         return res.status(400).send(
-            'We could not identify your genre. <a href="/genres.html">Choose a genre again</a>.'
+            'We could not identify your genre. <a href="/genres">Choose a genre again</a>.'
         );
     }
 
@@ -324,7 +327,7 @@ app.get("/character", (req, res) => {
     //if validation failed show error message 
     if (!validSetting) {
         return res.status(400).send(
-            'Please select a valid setting. <a href="/genres.html">Start again</a>.'
+            'Please select a valid setting. <a href="/genres">Start again</a>.'
         );
     }
 
@@ -339,7 +342,7 @@ app.get('/api/getName', (req, res) => {
 });
 
 // created ajax endpoint that returns a random title from my set of pre defined titles based on the selected genre and setting
-app.get("/api/story-title", (req, res) => {
+app.get("/api/story-title", requireLogin, (req, res) => {
     // get the genre and setting from the url 
     const genre = String(req.query.genre || "").trim().toLowerCase();
     const setting = String(req.query.setting || "").trim().toLowerCase();
@@ -369,7 +372,7 @@ app.get('/api/getImage', (req, res) => {
 });
 
 ///generate the story using the character details from the form, then display chapter one with an option to download it
-app.post("/generate-story", async (req, res) => {
+app.post("/generate-story", requireLogin, async (req, res) => {    
     //get the info submitted by the character form, including the title chosen on the previous page
     const {
         genre,
@@ -482,7 +485,7 @@ app.post("/generate-story", async (req, res) => {
 });
 
 //handle the download button by sending the finished story back as a text file
-app.post("/download-story", (req, res) => {
+app.post("/download-story", requireLogin, (req, res) => {
     //get the plain text story sent by the hidden form on the chapter page
     const storyText = req.body.storyText;
 
@@ -497,6 +500,60 @@ app.post("/download-story", (req, res) => {
     res.setHeader("Content-Disposition", 'attachment; filename="StoryMaker.txt"');
     //send the story text as the file contents
     res.send(storyText);
+});
+
+//display all stories saved by the currently logged-in user
+app.get("/my-stories", requireLogin, async (req, res) => {
+
+    //retrieve only stories belonging to the logged-in user, showing newest stories first
+    const stories = await Story.find({
+        user: req.session.userId
+    }).sort({ createdAt: -1 });
+
+    //display the user's saved stories
+    res.render("my-stories", {
+        stories
+    });
+});
+
+//open an individual saved story belonging to the logged-in user
+app.get("/my-stories/:storyId", requireLogin, async (req, res) => {
+
+    //find the requested story, making sure it belongs to the logged-in user
+    const savedStory = await Story.findOne({
+        _id: req.params.storyId,
+        user: req.session.userId
+    });
+
+    //show an error if the story does not exist or belongs to another user
+    if (!savedStory) {
+        return res.status(404).send("Story not found.");
+    }
+
+    //prepare a plain text version of the story for downloading
+    const downloadText = `
+    ${savedStory.title}
+
+    Character: ${savedStory.character.name}
+    Pronouns: ${savedStory.character.pronouns}
+    Genre: ${savedStory.genre}
+    Setting: ${savedStory.setting}
+    Appearance: ${savedStory.character.hairLength} ${savedStory.character.hairStyle}, ${savedStory.character.hairColour} hair, ${savedStory.character.eyeColour} eyes
+    Clothing: ${savedStory.character.clothing}
+
+    ${savedStory.paragraphs.join("\n\n")}
+
+    What happens next is up to you...`;
+
+    //display the saved story using the existing nunjucks template
+    res.render("story", {
+        storyTitle: savedStory.title,
+        character: savedStory.character,
+        genre: savedStory.genre,
+        setting: savedStory.setting,
+        paragraphs: savedStory.paragraphs,
+        downloadText
+    });
 });
 
 ////show a custom message when the user visits a url that doesn't match any of the available routes
