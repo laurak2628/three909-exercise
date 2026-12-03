@@ -1,9 +1,16 @@
+/* ==========GLOBAL THEME=========== */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
-    padding: 20px;
-    background-color: #f4eee4;
-    color: #541411;
+    padding: 0;
+    background-color: #F3EBDD;
+    color: #493629;
     font-family: Georgia, serif;
+    line-height: 1.6;
     isolation: isolate;
 }
 
@@ -19,100 +26,242 @@ body::before {
     pointer-events: none;
 }
 
+/* ==========MAIN NAVIGATION=============== */
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 10px 15px;
+    background-color: #493629;
+    border-bottom: 3px solid #B99A58;
+    color: #FFFAF2;
+}
+
+.site-brand {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #FFFAF2;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+
+.nav-links a {
+    margin: 0;
+    padding: 6px 0;
+    background: none;
+    color: #FFFAF2;
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: #B99A58;
+}
+
+.nav-welcome {
+    color: #E5D3B1;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.nav-logout-form {
+    margin: 0;
+}
+
+.nav-logout-form button {
+    padding: 8px 14px;
+    border: 1px solid #B99A58;
+    border-radius: 4px;
+    background: transparent;
+    color: #FFFAF2;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.nav-logout-form button:hover {
+    background-color: #425642;
+}
+
+
+/* =========HEADINGS AND PAGE SECTIONS============ */
+
 header {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 55px 20px 25px;
     text-align: center;
-    padding: 5px;
+}
+
+header h1 {
+    margin-bottom: 12px;
+    color: #493629;
+    font-size: clamp(32px, 5vw, 46px);
+}
+
+header p {
+    color: var(#766653);
+    font-size: 17px;
+}
+
+h1, h2, h3 {
+    color: #493629;
+}
+
+h2 {
+    margin-top: 25px;
 }
 
 main {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 10px 20px;
-    background-color: #fffaf2;
-    border: 1px solid #d6c4a8;
-    border-radius: 8px;
+    max-width: 900px;
+    margin: 25px auto 50px;
+    padding: 30px;
+    background-color: #FFFAF2;
+    border: 1px solid var(#D6C4A8);
+    border-radius: 10px;
+    box-shadow: 0 5px 18px #49362914;
     text-align: center;
 }
+
+main section {
+    margin: 20px 0;
+}
+
+/* ===========LINKS AND BUTTONS================= */
 
 a, form button, #chooseGenre {
     display: inline-block;
     padding: 12px 20px;
     border: none;
-    border-radius: 4px;
-    background-color: #493629;
+    border-radius: 5px;
+    background-color: #425642;
     color: white;
     font-family: inherit;
     font-size: 16px;
     text-decoration: none;
     text-align: center;
     cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 a {
     margin-top: 15px;
 }
 
+a:hover, form button:hover,#chooseGenre:hover {
+    background-color: #493629;
+    transform: translateY(-2px);
+}
 
+/* Keep navigation links separate from regular buttons */
+.site-nav a, .site-brand {
+    background: none;
+    transform: none;
+}
 
-/* Character creation form */
+/* ===========FORMS AND INPUTS================ */
+
+form {
+    margin: 20px auto;
+}
+
 form label {
     display: block;
     margin-top: 18px;
     margin-bottom: 6px;
+    color: #493629;
     font-weight: bold;
     text-align: left;
 }
 
-form input[type="text"], form select {
+form input[type="text"], form input[type="email"], form input[type="password"], form select {
     display: block;
     box-sizing: border-box;
     width: 100%;
     max-width: 450px;
-    padding: 10px;
-    border: 1px solid #b9a58b;
-    border-radius: 4px;
-    background-color: #fffdf9;
-    color: #35271f;
+    margin: 0;
+    padding: 11px;
+    border: 1px solid #B9A58B;
+    border-radius: 5px;
+    background-color: #FFFDF9;
+    color: #493629;
     font-family: inherit;
     font-size: 16px;
 }
 
-/* Genre and setting selection pages */
+form input:focus, form select:focus {
+    outline: 2px solid #B99A58;
+    border-color: #425642;
+}
+
+form button {
+    margin-top: 22px;
+}
+
+/* Validation messages */
+.error-message {
+    margin: 15px auto;
+    padding: 12px;
+    border: 1px solid #B56A5D;
+    border-radius: 5px;
+    background-color: #F8E8E3;
+    color: #813D32;
+}
+
+/* ========GENRE AND SETTING SELECTION============= */
+
 #settingOptions {
     margin: 25px 0;
 }
 
 #settingOptions label {
     display: inline-block;
-    margin: 8px 0;
+    margin: 8px;
     padding: 14px 18px;
-    background: #fffaf2;
-    border: 1px solid #d6c4a8;
+    background: #FFFAF2;
+    border: 1px solid var(#D6C4A8);
     border-radius: 6px;
     cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 #settingOptions label:hover {
-    border-color: #72533b;
-    background: #f1e5d3;
+    border-color: #425642;
+    background: #F3EBDD;
 }
 
 #settingOptions input {
-    accent-color: #493629;
+    accent-color: #425642;
 }
+
+/* ========STORY DISPLAY AND SAVED STORIES========= */
 
 main article {
     margin: 16px 0;
-    padding: 20px;
-    background: #fffaf2;
-    border: 1px solid #d6c4a8;
+    padding: 22px;
+    background: #FFFAF2;
+    border: 1px solid var(#D6C4A8);
     border-radius: 8px;
+    text-align: left;
 }
 
-#refreshTitle{
+#refreshTitle {
     margin-top: 5px;
-    padding: 10px;
-    border: 1px solid #35271f;
+    padding: 10px 16px;
+    border: 1px solid #493629;
     border-radius: 4px;
     background-color: #493629;
     color: white;
@@ -122,30 +271,29 @@ main article {
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-#storyTitle{
-    font-size: 22px;
+#refreshTitle:hover {
+    background-color: #425642;
+    transform: translateY(-2px);
 }
-/* ========================================
-   GENRE BOOK CAROUSEL
-   ======================================== */
 
-/* Give the carousel enough room for the 3D slides. */
+#storyTitle {
+    font-size: 26px;
+    color: #425642;
+}
+
+/* ======GENRE BOOK CAROUSEL======== */
+
 .genre-swiper {
     width: 95%;
     max-width: 850px;
-    padding: 35px 0 55px;
-    overflow: hidden;
 }
 
-/* Each slide has its own width so neighbouring
-   covers can appear beside the centre cover. */
 .genre-swiper .swiper-slide {
     width: 220px;
     height: 340px;
     transition: opacity 0.3s ease;
 }
 
-/* The cover itself fills the slide. */
 .genre-cover {
     box-sizing: border-box;
     position: relative;
@@ -153,15 +301,12 @@ main article {
     flex-direction: column;
     justify-content: flex-end;
     height: 85%;
-    padding: 24px 20px;
-    overflow: hidden;
+    padding: 20px;
     color: white;
-    border: 5px solid white;
-    border-radius: 5px;
     text-align: center;
+    box-shadow: 0 5px 15px #00000033;
 }
 
-/* Add a subtle inner frame like a printed book cover. */
 .genre-cover::before {
     content: "";
     position: absolute;
@@ -169,27 +314,25 @@ main article {
     border: 1px solid white;
 }
 
-/* Keep the cover text and decoration above the frame. */
-.genre-cover h3,
-.genre-cover p,
-.cover-decoration {
+.genre-cover h3, .genre-cover p, .cover-decoration {
     position: relative;
     z-index: 1;
 }
 
 .genre-cover h3 {
     margin: 0 0 12px;
+    color: white;
     font-size: 27px;
     letter-spacing: 1px;
 }
 
 .genre-cover p {
     margin: 0 0 20px;
+    color: white;
     font-size: 14px;
     line-height: 1.5;
 }
 
-/* Large decorative symbol near the top of each cover. */
 .cover-decoration {
     margin-bottom: auto;
     padding-top: 30px;
@@ -197,27 +340,75 @@ main article {
     line-height: 1;
 }
 
-/* ROMANCE: warm, soft colours and a heart motify. */
+/*individual genre identities*/
 .romance-cover {
-    background: #630A4E;
+    background: #704653;
 }
 
-/* MYSTERY: a shadowy, atmospheric cover. */
 .mystery-cover {
-    background: #635A0A;
+    background: #625D35;
 }
 
-/* DYSTOPIAN: a stark futuristic colour palette. */
 .dystopian-cover {
     background: #204533;
 }
 
-.fantasy-cover{
-    background: #112754;
+.fantasy-cover {
+    background: #344B63;
 }
 
-/* Dim the covers that are not currently selected. */
+/*dim covers that are not selected*/
 .genre-swiper .swiper-slide:not(.swiper-slide-active) {
     opacity: 0.3;
+}
+
+/*======RESPONSIVE DESIGN========== */
+
+@media (max-width: 900px) {
+    .site-nav {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 12px 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 35px 15px 15px;
+    }
+
+    main {
+        margin: 15px;
+        padding: 20px 15px;
+    }
+
+    .site-nav {
+        padding: 15px;
+    }
+
+    .site-brand {
+        font-size: 20px;
+    }
+
+    .nav-links {
+        gap: 8px 14px;
+    }
+
+    .nav-links a {
+        font-size: 14px;
+    }
+
+    .genre-swiper .swiper-slide {
+        width: 190px;
+        height: 300px;
+    }
+
+    .genre-cover h3 {
+        font-size: 23px;
+    }
 }
 

@@ -95,6 +95,13 @@ app.get("/", (req, res) => {
     });
 });
 
+//display the how it works page
+app.get("/how-it-works", (req, res) => {
+    res.render("how-it-works", {
+        username: req.session.username
+    });
+});
+
 //display the registration page
 app.get("/register", (req, res) => {
     res.render("register");
@@ -599,7 +606,7 @@ app.get("/my-stories/:storyId", requireLogin, async (req, res) => {
     });
 });
 
-////show a custom message when the user visits a url that doesn't match any of the available routes
+//show a custom message when the user visits a url that doesn't match any of the available routes
 app.use( (req, res) => {
     res.status(404).send("You have wandered too far from your quest. " + "Return to the library and find your path again.");
 })
